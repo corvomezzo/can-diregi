@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf8><script type=module>
+// Sayısal denetim: üçgen yönü ile köşe normali uyumu, NaN, üçgen ve çizim sayısı, kurulum süresi, hava yolunun boru ortasından geçişi
+import * as THREE from 'three'
+import * as U from '../src/calgi/ufleme.js'
+const out = []
+for (const [k, id] of [['Flut', 'flut'], ['Trompet', 'trompet']]) {
+  const sure = []; let C; for (let i = 0; i < 3; i++) { const t0 = performance.now(); C = new U[k](id); sure.push(Math.round(performance.now() - t0)) }
+  let uc = 0, cz = 0; const parca = {}
+  C.kok.updateMatrixWorld(true)
+  for (const [pid, p] of C.parcalar) {
+    let t = 0, ters = 0, nan = 0, ag = 0; p.grup.traverse(o => {
+      if (!o.isMesh) return; ag++; cz++; const g = o.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array; t += I.length / 3
+      for (const v of P) if (!isFinite(v)) nan++; for (const v of N) if (!isFinite(v)) nan++
+      for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l < 1e-5) continue; const d = (n[0] * (N[a] + N[b] + N[c]) + n[1] * (N[a + 1] + N[b + 1] + N[c + 1]) + n[2] * (N[a + 2] + N[b + 2] + N[c + 2])) / l; if (d < -.3) ters++ }
+    }); const b = C.kutu(pid).kutu; parca[pid] = `ag ${ag} ucgen ${t} ters ${ters} nan ${nan} kutu ${b.min.toArray().map(v => v.toFixed(0))} / ${b.max.toArray().map(v => v.toFixed(0))}`; uc += t
+  }
+  out.push(`== ${k} kurulum ${sure} ms, ucgen ${uc}, mesh ${cz}`); for (const i in parca) out.push(`  ${i}: ${parca[i]}`)
+  // hava yolu: her noktada yola dik 8 yönde ışın, en yakın çarpmaların dengesi
+  const topla = () => { // dünya uzayında üçgenler, x'e göre kovalarda
+    C.kok.updateMatrixWorld(true); const K = new Map(), v = new THREE.Vector3(); C.kok.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position, I = o.geometry.index.array, W = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(W, i * 3)
+      for (let i = 0; i < I.length; i += 3) { const t = [0, 1, 2].flatMap(q => [W[I[i + q] * 3], W[I[i + q] * 3 + 1], W[I[i + q] * 3 + 2]]), x0 = Math.floor(Math.min(t[0], t[3], t[6]) / 8), x1 = Math.floor(Math.max(t[0], t[3], t[6]) / 8); for (let x = x0; x <= x1; x++) { if (!K.has(x)) K.set(x, []); K.get(x).push(t) } } }); return K }
+  let KV = topla()
+  const isin = (S, o, d) => { let m = 99; for (const t of S) { const e1x = t[3] - t[0], e1y = t[4] - t[1], e1z = t[5] - t[2], e2x = t[6] - t[0], e2y = t[7] - t[1], e2z = t[8] - t[2], px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x, dt = e1x * px + e1y * py + e1z * pz; if (Math.abs(dt) < 1e-9) continue; const q = 1 / dt, sx = o.x - t[0], sy = o.y - t[1], sz = o.z - t[2], u = (sx * px + sy * py + sz * pz) * q; if (u < -1e-4 || u > 1.0001) continue; const rx = sy * e1z - sz * e1y, ry = sz * e1x - sx * e1z, rz = sx * e1y - sy * e1x, w = (d.x * rx + d.y * ry + d.z * rz) * q; if (w < -1e-4 || u + w > 1.0001) continue; const h = (e2x * rx + e2y * ry + e2z * rz) * q; if (h > 1e-3 && h < m) m = h } return m }
+  const dene = (ad, y) => {
+    let kotu = [], enb = 0, boy = 0; for (let i = 1; i < y.length; i++) { const d = y[i].distanceTo(y[i - 1]); enb = Math.max(enb, d); boy += d }
+    for (let i = 1; i < y.length - 1; i++) {
+      const T = y[i + 1].clone().sub(y[i - 1]).normalize(), a = new THREE.Vector3(0, 0, 1); if (Math.abs(T.z) > .9) a.set(0, 1, 0); a.addScaledVector(T, -a.dot(T)).normalize(); const b = T.clone().cross(a), r = [], S = []; { const s = new Set(), x = Math.floor(y[i].x / 8); for (let q = x - 2; q <= x + 2; q++) for (const t of KV.get(q) || []) { if (s.has(t)) continue; s.add(t); if (Math.min(t[1], t[4], t[7]) < y[i].y + 14 && Math.max(t[1], t[4], t[7]) > y[i].y - 14 && Math.min(t[2], t[5], t[8]) < y[i].z + 14 && Math.max(t[2], t[5], t[8]) > y[i].z - 14) S.push(t) } }
+      for (let q = 0; q < 8; q++) { const f = q / 8 * Math.PI * 2, d = a.clone().multiplyScalar(Math.cos(f)).addScaledVector(b, Math.sin(f)); r.push(isin(S, y[i], d)) }
+      const kac = Math.max(...[0, 1, 2, 3].map(q => Math.abs(r[q] - r[q + 4]) / 2)); if (kac > 1.2) kotu.push(`${y[i].toArray().map(v => v.toFixed(0))}:${r.map(v => v.toFixed(1)).join(' ')}`)
+    }
+    out.push(`  yol ${ad}: nokta ${y.length} boy ${boy.toFixed(0)} en buyuk adim ${enb.toFixed(1)} ortalanmamis ${kotu.length}`); for (const s of kotu.slice(0, 14)) out.push('     ' + s)
+  }
+  if (k === 'Flut') for (const n of [60, 62, 67, 72]) dene(n, C.havaYolu(n)); else for (const b of [[], [1], [0, 1], [0, 0, 1], [1, 1, 1]]) {
+    // basılı pistonların meshlerini de indir
+    C.piston.forEach((p, i) => { for (const m of p.ag) m.position.y = b[i] ? -16 : 0; p.yay.scale.y = b[i] ? .3 : 1 }); KV = topla(); dene(JSON.stringify(b), C.havaYolu(b)) }
+}
+window.sonuc = out.join('\n'); window.hazir = 1
+</script>

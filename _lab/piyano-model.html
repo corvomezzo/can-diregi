@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><style>html,body{margin:0;height:100%;overflow:hidden}</style><script type=module>
+// piyano bakma sayfası: model.html + bas=0..1 (Mekanizma), ac=0..1 (kapak), akor=60,64,67 & kare=60, tel=1 (tel kafes), ters=1 (yalnız arka yüzler)
+import * as THREE from 'three'
+import { ortam } from '../src/isik.js'
+const q=new URLSearchParams(location.search), bg=q.get('bg')||'#a3131f'
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); r.toneMapping=THREE.NeutralToneMapping; r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap; document.body.append(r.domElement)
+const s=new THREE.Scene(); s.background=new THREE.Color(bg); s.environment=ortam(r,bg); s.environmentIntensity=.85
+const g=new THREE.Group(); g.scale.setScalar(.01); s.add(g)
+const M=await import('../src/calgi/piyano.js'); const t0=performance.now(), C=new M[q.get('k')||'Piyano'](q.get('c')||'piyano'); g.add(C.kok); console.log('kurulum ms',Math.round(performance.now()-t0))
+if(q.has('ac'))C.kapakAc(+q.get('ac')); if(q.has('bas'))C.bas(+q.get('bas'))
+if(+q.get('sok'))C.sok(+q.get('sok'))
+if(q.get('gizle'))q.get('gizle').split(',').forEach(i=>C.parcalar.get(i).grup.visible=false)
+if(q.get('yalniz')){const a=q.get('yalniz').split(',');for(const[i,p]of C.parcalar)p.grup.visible=a.includes(i)}
+g.updateMatrixWorld(true)
+const b=new THREE.Box3();C.kok.traverse(o=>{if(!o.isMesh)return;let v=o,g=1;while(v){if(!v.visible)g=0;v=v.parent}if(g)b.union(new THREE.Box3().setFromObject(o))});const c=b.getCenter(new THREE.Vector3()), R=b.getSize(new THREE.Vector3()).length()/2
+const L=new THREE.DirectionalLight('#fff3e0',2.4); L.castShadow=true; L.position.copy(c).add(new THREE.Vector3(-.5,.75,1.1).multiplyScalar(R*2)); L.target.position.copy(c); const sc=L.shadow.camera; sc.left=sc.bottom=-R;sc.right=sc.top=R;sc.near=.1;sc.far=R*5; L.shadow.mapSize.set(4096,4096); L.shadow.normalBias=.01*R/3; L.shadow.radius=4; s.add(L,L.target)
+const h=(q.get('h')||'').split(',').map(Number), hedef=h.length===3?new THREE.Vector3(...h).multiplyScalar(.01):c
+const az=(+q.get('az')||0)*Math.PI/180, el=(+q.get('el')||0)*Math.PI/180, d=+q.get('d')?+q.get('d')/100:R*4.3
+const k=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.02,400); k.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d).add(hedef); k.lookAt(hedef)
+if(q.get('akor')){for(const m of q.get('akor').split(','))C.cal({midi:+m,sure:2});const n=+(q.get('kare')||30);for(let i=0;i<n;i++)C.guncelle(i/60,1/60)}else C.guncelle(0,1/60)
+if(q.get('uc'))for(const p of C.parcalar.values()){const u=C.kutu(p.id).uc,m=new THREE.Mesh(new THREE.SphereGeometry(+q.get('uc'),12,8),new THREE.MeshBasicMaterial({color:'#00e5ff',depthTest:false}));m.renderOrder=9;m.position.copy(u).add(p.grup.position);C.kok.add(m);const cv=document.createElement('canvas');cv.width=512;cv.height=64;const x=cv.getContext('2d');x.font='bold 44px Arial';x.fillStyle='#fff';x.fillText(p.id,8,46);const t=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));const w=+q.get('uc')*26;t.scale.set(w,w/8,1);t.position.copy(m.position).add(new THREE.Vector3(w*.55,0,0));t.renderOrder=10;C.kok.add(t)}
+if(q.get('ters'))C.kok.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:'#0f0',side:THREE.BackSide})})
+if(q.get('tel'))C.kok.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>m.wireframe=true)})
+r.render(s,k); console.log('ucgen',r.info.render.triangles,'cizim',r.info.render.calls,'kutu',b.min.toArray().map(v=>Math.round(v*100)),b.max.toArray().map(v=>Math.round(v*100))); window.C=C; window.THREE=THREE; window.hazir=1
+</script>

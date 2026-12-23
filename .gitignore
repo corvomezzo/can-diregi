@@ -1,0 +1,6 @@
+node_modules/
+dist/
+_lab/ham/
+_lab/*.png
+_lab/*.txt
+_lab/*.log
