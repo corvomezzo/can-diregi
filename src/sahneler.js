@@ -15,7 +15,7 @@ export const SAHNE = [
       [1, { o: [0, 285, 20], e: [.26, 0], b: 720, r: [2, -22, -4], sok: 0, m: { e: [0, .22], b: 900 } }]] }],
     n: [
       [-1, .10, 'giris', '', 'Bir çalgıyı sevmenin en kısa yolu içini görmektir. Sekiz batı çalgısı, gerçek ölçüleriyle, son vidasına kadar.'],
-      [.17, .44, 'sol', 'Bir keman yaklaşık yetmiş parçadır', 'Neredeyse hepsi ahşap. Kaydırdıkça dağılıyor, geri çıkarsan toplanıyor.'],
+      [.215, .44, 'sol', 'Bir keman yaklaşık yetmiş parçadır', 'Neredeyse hepsi ahşap. Kaydırdıkça dağılıyor, geri çıkarsan toplanıyor.'],
       [.52, .72, 'sol', 'Bu çubuğun adı can direği', 'İki kapağın arasında durur. Yapıştırılmamıştır, çivisi yoktur. Onu yalnız tellerin baskısı ayakta tutar.'],
       [.78, .97, 'sol', 'Dışarıdan görünmez', 'Düşerse kemanın sesi söner. Bu yüzden bizde adı can, Fransızcada ruh.'],
     ],
@@ -62,7 +62,7 @@ export const SAHNE = [
       [.62, { o: [0, 800, 100], e: [.28, 0], b: 2560, r: [2, -22, 3], sok: 0, m: { e: [0, .24], b: 3100 } }],
       [.72, { o: [0, 800, 100], e: [.28, 0], b: 2560, r: [2, -16, 3], sok: 0, m: { e: [0, .24], b: 3100 } }],
       [1, { o: [-25, 960, 330], e: [.22, 0], b: 420, r: [-6, -34, 5], sok: 0, m: { e: [0, .28], b: 560 } }]] }],
-    n: [[-.4, .3, 'ozet'], [.4, .74, 'sol', 'Bir seksen iki', 'Çoğu müzisyenden uzun. Omuzları eğimlidir ki el tiz seslere uzanabilsin.'], [.84, 1.4, 'sol', 'Titreşimi gözünle gör', 'En kalın tel saniyede yalnız 41 kez salınır. İnsan kulağı yirminin altını duyamaz, yani sınıra çok yakınız.']],
+    n: [[-.4, .3, 'ozet'], [.44, .76, 'sol', 'Bir seksen iki', 'Çoğu müzisyenden uzun. Omuzları eğimlidir ki el tiz seslere uzanabilsin.'], [.84, 1.4, 'sol', 'Titreşimi gözünle gör', 'En kalın tel saniyede yalnız 41 kez salınır. İnsan kulağı yirminin altını duyamaz, yani sınıra çok yakınız.']],
     tel: p => p > .8 ? 0 : -1,
   },
   {

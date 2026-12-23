@@ -42,7 +42,7 @@ export class Akis {
         if (s.yol) { const q = s.yol(ps); if (q > 0) { if (!g.yolMesh) m.yol(g, [false, false, false]); g.yolU.uC.value = q >= 1 ? 1.01 : q } else if (g.yolMesh) m.yol(g, null); if (this.metre) { const x = (1.48 * q).toFixed(2).replace('.', ','); if (this.metre.textContent !== x) this.metre.textContent = x } }
       }
       // başlık: gelirken gerilir, sonra yana kayıp çekilir
-      const g2 = s === S[0] ? 1 : eas(cl((sy - (s.T - H)) / H)), git = cl((ps - (s === S[0] ? .07 : .26)) / .19), st = Math.round(lerp(50, s.en, g2) * 2) / 2; if (s.st !== st) { s.st = st; s.bas.style.fontStretch = st + '%' } const tx = -git * git * (s.bw + 80); if (s.tx !== tx) { s.tx = tx; s.bas.style.transform = `translate(${tx.toFixed(1)}px,-50%)` }
+      const g2 = s === S[0] ? 1 : eas(cl((sy - (s.T - H)) / H)), git = cl((ps - (s === S[0] ? .05 : .26)) / (s === S[0] ? .17 : .19)), st = Math.round(lerp(50, s.en, g2) * 2) / 2; if (s.st !== st) { s.st = st; s.bas.style.fontStretch = st + '%' } const tx = -git * git * (s.bw + 80); if (s.tx !== tx) { s.tx = tx; s.bas.style.transform = `translate(${tx.toFixed(1)}px,-50%)` }
       s.n.forEach((n, j) => { const g = p > n[0] && p < n[1] && (s !== S[i] ? gir < .5 : (s === S[0] || gir > .55) && sonG < .5); s.not[j].classList.toggle('gor', g) }); if (s === S[0]) this.kay.style.opacity = p < .03 ? 1 : 0
     }
     // aynı çalgı arka arkaya geliyorsa duruşlar birbirine bağlanır
