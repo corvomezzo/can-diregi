@@ -1,6 +1,8 @@
 # Can Direği
 
-![Can Direği](kapak.png)
+[![Can Direği](kapak.png)](https://corvomezzo.github.io/can-diregi/)
+
+**Canlı:** https://corvomezzo.github.io/can-diregi/
 
 Sekiz batı çalgısını (keman, viyola, çello, kontrbas, gitar, piyano, flüt, trompet) kaydırdıkça anlatan ve parça parça söküp inceleten 3D site.
 
